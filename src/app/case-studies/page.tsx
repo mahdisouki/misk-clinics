@@ -1,11 +1,14 @@
 import Link from "next/link";
 import { ContentWithSidebar } from "@/components/ContentWithSidebar";
 import { PageHero } from "@/components/PageHero";
-import { cases } from "@/data/content";
+import { fetchPublic, type ApiCase } from "@/lib/api";
 
 export const metadata = { title: "Case Studies" };
+export const dynamic = "force-dynamic";
 
-export default function CaseStudiesPage() {
+export default async function CaseStudiesPage() {
+  const cases = await fetchPublic<ApiCase[]>("/public/cases");
+
   return (
     <>
       <PageHero

@@ -1,22 +1,18 @@
-import { notFound } from "next/navigation";
 import { ContentWithSidebar } from "@/components/ContentWithSidebar";
 import { PageHero } from "@/components/PageHero";
-import { doctors } from "@/data/doctors";
+import { fetchPublic, type ApiDoctor } from "@/lib/api";
 
-export function generateStaticParams() {
-  return doctors.map((d) => ({ slug: d.slug }));
-}
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const d = doctors.find((x) => x.slug === slug);
-  return { title: d?.name ?? "Doctor" };
+  const d = await fetchPublic<ApiDoctor>(`/public/doctors/${slug}`);
+  return { title: d.name };
 }
 
 export default async function DoctorPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const d = doctors.find((x) => x.slug === slug);
-  if (!d) notFound();
+  const d = await fetchPublic<ApiDoctor>(`/public/doctors/${slug}`);
 
   return (
     <>
@@ -39,9 +35,6 @@ export default async function DoctorPage({ params }: { params: Promise<{ slug: s
             {d.name}
           </span>
         </div>
-        <p className="mt-3 text-xs text-muted">
-          Publish Date: 03.09.2024 · Last Update: 01.09.2026 · 2 min read
-        </p>
         <h2 className="mt-6 text-2xl font-bold">{d.name}</h2>
         <p className="text-muted">{d.role}</p>
         <p className="mt-4 leading-7 text-muted">{d.bio}</p>
@@ -53,11 +46,11 @@ export default async function DoctorPage({ params }: { params: Promise<{ slug: s
         <h3 className="mt-10 text-xl font-bold">Professional Experience</h3>
         <ol className="mt-4 space-y-4 border-l-2 border-navy/20 pl-5">
           {d.experience.map((e) => (
-            <li key={e.years}>
+            <li key={`${e.years}-${e.title}`}>
               <p className="text-xs text-sky">{e.years}</p>
               <p className="font-semibold">{e.org}</p>
               <p className="text-sm text-muted">{e.title}</p>
-              {e.details && <p className="mt-1 text-sm text-muted">{e.details}</p>}
+              {e.details ? <p className="mt-1 text-sm text-muted">{e.details}</p> : null}
             </li>
           ))}
         </ol>
@@ -75,7 +68,7 @@ export default async function DoctorPage({ params }: { params: Promise<{ slug: s
             <li key={x}>{x}</li>
           ))}
         </ul>
-        {d.memberships.length > 0 && (
+        {d.memberships.length > 0 ? (
           <>
             <h3 className="mt-10 text-xl font-bold">Professional Memberships</h3>
             <ul className="mt-3 space-y-1 text-sm">
@@ -84,7 +77,7 @@ export default async function DoctorPage({ params }: { params: Promise<{ slug: s
               ))}
             </ul>
           </>
-        )}
+        ) : null}
       </ContentWithSidebar>
     </>
   );

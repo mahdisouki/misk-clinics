@@ -1,11 +1,14 @@
 import Link from "next/link";
 import { ConsultationForm } from "@/components/ConsultationForm";
 import { PageHero } from "@/components/PageHero";
-import { packages } from "@/data/content";
+import { fetchPublic, type ApiPackage } from "@/lib/api";
 
 export const metadata = { title: "Hair Transplant Tunisia Cost" };
+export const dynamic = "force-dynamic";
 
-export default function PricePage() {
+export default async function PricePage() {
+  const packages = await fetchPublic<ApiPackage[]>("/public/packages");
+
   return (
     <>
       <PageHero
@@ -25,12 +28,12 @@ export default function PricePage() {
           <div className="grid gap-4 md:grid-cols-3">
             {packages.map((p) => (
               <article
-                key={p.id}
+                key={p.slug}
                 className={`rounded-3xl p-6 text-center shadow-sm ${
-                  p.id === "diamond" ? "bg-navy text-white" : "bg-white"
+                  p.slug === "diamond" ? "bg-navy text-white" : "bg-white"
                 }`}
               >
-                <p className={`text-sm font-semibold tracking-[0.2em] ${p.id === "gold" ? "text-gold" : ""}`}>
+                <p className={`text-sm font-semibold tracking-[0.2em] ${p.slug === "gold" ? "text-gold" : ""}`}>
                   {p.name}
                 </p>
                 <p className="mt-2 text-3xl font-extrabold">{p.price}</p>
@@ -44,7 +47,7 @@ export default function PricePage() {
                 <Link
                   href="/contact"
                   className={`mt-6 inline-flex w-full justify-center rounded-full py-2 text-sm font-semibold ${
-                    p.id === "diamond" ? "bg-orange text-white" : "bg-navy text-white"
+                    p.slug === "diamond" ? "bg-orange text-white" : "bg-navy text-white"
                   }`}
                 >
                   Select {p.name.charAt(0) + p.name.slice(1).toLowerCase()}

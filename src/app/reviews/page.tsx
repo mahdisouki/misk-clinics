@@ -1,9 +1,12 @@
 import { PageHero } from "@/components/PageHero";
-import { reviews } from "@/data/reviews";
+import { fetchPublic, type ApiReview } from "@/lib/api";
 
 export const metadata = { title: "Reviews" };
+export const dynamic = "force-dynamic";
 
-export default function ReviewsPage() {
+export default async function ReviewsPage() {
+  const reviews = await fetchPublic<ApiReview[]>("/public/reviews");
+
   return (
     <>
       <PageHero title="Reviews" crumbs={[{ label: "Homepage", href: "/" }, { label: "Reviews" }]} />
@@ -20,8 +23,8 @@ export default function ReviewsPage() {
           </div>
         </div>
         <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-          {reviews.map((r, i) => (
-            <article key={`${r.name}-${i}`} className="rounded-2xl bg-white p-4 shadow-[0_8px_24px_rgb(0,0,0,0.05)]">
+          {reviews.map((r) => (
+            <article key={`${r.name}-${r.createdAt}`} className="rounded-2xl bg-white p-4 shadow-[0_8px_24px_rgb(0,0,0,0.05)]">
               <div className="flex items-center gap-2">
                 <span className="flex h-8 w-8 items-center justify-center rounded-full bg-soft text-xs font-bold">
                   {r.name.slice(0, 1)}
@@ -29,22 +32,14 @@ export default function ReviewsPage() {
                 <div>
                   <p className="text-sm font-semibold">{r.name}</p>
                   <p className="text-[11px] text-muted">
-                    {r.time} · {r.source}
+                    {new Date(r.createdAt).toLocaleDateString()} · {r.source}
                   </p>
                 </div>
               </div>
-              <p className="mt-1 text-orange">★★★★★</p>
+              <p className="mt-1 text-orange">{"★".repeat(r.rating)}</p>
               <p className="mt-2 text-sm leading-5 text-muted">{r.text}</p>
-              <button type="button" className="mt-2 text-xs text-navy">
-                Read more
-              </button>
             </article>
           ))}
-        </div>
-        <div className="mt-8 text-center">
-          <button type="button" className="rounded-full border border-line px-6 py-2 text-sm">
-            Load More
-          </button>
         </div>
       </section>
     </>

@@ -1,10 +1,13 @@
 import Link from "next/link";
 import { PageHero } from "@/components/PageHero";
-import { posts } from "@/data/content";
+import { fetchPublic, type ApiPost } from "@/lib/api";
 
 export const metadata = { title: "Blog" };
+export const dynamic = "force-dynamic";
 
-export default function BlogPage() {
+export default async function BlogPage() {
+  const posts = await fetchPublic<ApiPost[]>("/public/posts");
+
   return (
     <>
       <PageHero title="Blog" crumbs={[{ label: "Homepage", href: "/" }, { label: "Blog" }]} />
@@ -14,7 +17,7 @@ export default function BlogPage() {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={p.image} alt="" className="h-48 w-full object-cover" />
             <div className="p-5">
-              <p className="text-xs text-muted">{p.date}</p>
+              <p className="text-xs text-muted">{new Date(p.publishedAt).toLocaleDateString()}</p>
               <h2 className="mt-2 font-semibold">{p.title}</h2>
               <p className="mt-2 text-sm text-muted">{p.excerpt}</p>
             </div>

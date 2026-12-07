@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { apiUrl } from "@/lib/api-url";
 
 type Variant = "hero" | "navy" | "navy-orange";
 
@@ -13,12 +14,40 @@ export function ConsultationForm({
   title?: string;
 }) {
   const [sent, setSent] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
   const isHero = variant === "hero";
   const orange = variant === "navy-orange";
 
-  function onSubmit(e: React.FormEvent<HTMLFormElement>) {
+  async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    setSent(true);
+    setError(null);
+    setBusy(true);
+    const form = e.currentTarget;
+    const data = new FormData(form);
+    try {
+      const res = await fetch(`${apiUrl()}/public/consultation`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: String(data.get("name") ?? ""),
+          email: String(data.get("email") ?? ""),
+          phone: String(data.get("phone") ?? ""),
+          countryCode: "+216",
+          message: String(data.get("message") ?? ""),
+          source: "website",
+        }),
+      });
+      const payload = (await res.json()) as { error?: string; id?: string };
+      if (!res.ok) {
+        throw new Error(payload.error ?? `Request failed (${res.status})`);
+      }
+      setSent(true);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not send request");
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
@@ -39,6 +68,9 @@ export function ConsultationForm({
         </p>
       ) : (
         <div className="mt-6 space-y-5">
+          {error ? (
+            <p className={`text-center text-sm ${isHero ? "text-red-700" : "text-red-200"}`}>{error}</p>
+          ) : null}
           <Field isHero={isHero} icon="user" placeholder="Full Name" name="name" />
           <Field isHero={isHero} icon="mail" placeholder="E-mail" name="email" type="email" />
           <div className="flex items-end gap-3">
@@ -79,7 +111,8 @@ export function ConsultationForm({
           </label>
           <button
             type="submit"
-            className={`flex w-full items-center justify-center gap-2 rounded-lg py-3 text-sm font-semibold ${
+            disabled={busy}
+            className={`flex w-full items-center justify-center gap-2 rounded-lg py-3 text-sm font-semibold disabled:opacity-60 ${
               isHero
                 ? "bg-navy text-white hover:bg-navy-mid"
                 : orange
@@ -87,7 +120,7 @@ export function ConsultationForm({
                   : "bg-navy-deep text-white"
             }`}
           >
-            Submit
+            {busy ? "Sending…" : "Submit"}
             <span aria-hidden className="text-lg leading-none">
               ›
             </span>

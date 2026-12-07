@@ -1,10 +1,13 @@
 import Link from "next/link";
 import { PageHero } from "@/components/PageHero";
-import { doctors } from "@/data/doctors";
+import { fetchPublic, type ApiDoctor } from "@/lib/api";
 
 export const metadata = { title: "Doctors" };
+export const dynamic = "force-dynamic";
 
-export default function DoctorsPage() {
+export default async function DoctorsPage() {
+  const doctors = await fetchPublic<ApiDoctor[]>("/public/doctors");
+
   return (
     <>
       <PageHero
